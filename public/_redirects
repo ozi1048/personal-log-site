@@ -1,0 +1,20 @@
+# Reviewed continuation of the local e9767b0 legacy-URL proposal.
+# Established article and fixed-page paths remain unchanged.
+# Static rules precede dynamic rules (Cloudflare Static Assets).
+/feed /rss.xml 301
+/feed/ /rss.xml 301
+/comments/feed/ /rss.xml 301
+/wp-sitemap.xml /sitemap.xml 301
+/wp-sitemap.xml/ /sitemap.xml 301
+/sitemap_index.xml /sitemap.xml 301
+/sitemap_index.xml/ /sitemap.xml 301
+/sitemap.xml/ /sitemap.xml 301
+
+# WordPress archives now list every record on one page.
+/page/* /articles/ 301
+/category/career/page/* /category/career/ 301
+/category/money/page/* /category/money/ 301
+/category/relocation/page/* /category/relocation/ 301
+/category/career/feed/ /rss.xml 301
+/category/money/feed/ /rss.xml 301
+/category/relocation/feed/ /rss.xml 301

@@ -18,6 +18,10 @@ jobs:
     name: Build and deploy preview
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      PUBLIC_SITE_URL: https://personal-log-site-preview.cloudflare-migration-plan.workers.dev
+      PUBLIC_DEPLOYMENT_ENV: preview
+      ASTRO_TELEMETRY_DISABLED: "1"
 
     steps:
       - name: Check out repository
@@ -43,10 +47,13 @@ jobs:
           PUBLIC_DEPLOYMENT_ENV: preview
         run: pnpm build
 
+      - name: Verify preview before deployment
+        run: pnpm test
+
       - name: Deploy preview Worker
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           packageManager: pnpm
-          command: deploy
+          command: deploy --config wrangler.jsonc

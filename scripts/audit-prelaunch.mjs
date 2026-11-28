@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const root = process.cwd();
+const reportDir = process.env.AUDIT_REPORT_DIR;
+if (reportDir) mkdirSync(resolve(root, reportDir), { recursive: true });
 const previewOrigin = (process.env.PREVIEW_ORIGIN || 'https://personal-log-site-preview.cloudflare-migration-plan.workers.dev').replace(/\/$/, '');
 const wordpressOrigin = 'https://calmapercorso.com';
 const inventory = JSON.parse(readFileSync(resolve(root, 'docs/migration/phase-1-content-inventory.json'), 'utf8'));
@@ -21,7 +23,7 @@ const digest = (value) => createHash('sha256').update(stripHtml(value)).digest('
 const match = (html, pattern) => decode(html.match(pattern)?.[1]?.trim() ?? '');
 const count = (html, pattern) => [...html.matchAll(pattern)].length;
 const csv = (value) => `"${String(value ?? '').replaceAll('"', '""')}"`;
-const writeCsv = (path, headers, rows) => writeFileSync(resolve(root, path), `${headers.join(',')}\n${rows.map((row) => headers.map((header) => csv(row[header])).join(',')).join('\n')}\n`);
+const writeCsv = (path, headers, rows) => writeFileSync(resolve(root, reportDir ? `${reportDir}/${path.split('/').at(-1)}` : path), `${headers.join(',')}\n${rows.map((row) => headers.map((header) => csv(row[header])).join(',')).join('\n')}\n`);
 function parseCsvLine(line) {
   const fields = [];
   let field = '';
@@ -105,7 +107,7 @@ for (const route of routes) {
     ogComplete,
     twitterComplete,
     route.type !== 'article' || (blogPosting && breadcrumb),
-    route.type !== 'article' || html.includes(route.post.featured_image) || html.includes(encodeURI(route.post.featured_image)),
+    route.type !== 'article' || html.includes(`/images/posts/${route.post.slug}.webp`),
     route.type !== 'article' || route.post.category_slugs.every((slug) => html.includes(`/category/${slug}/`)),
   ];
   pageRows.push({
@@ -114,7 +116,7 @@ for (const route of routes) {
     noindex_meta: noindex, x_robots_noindex: xRobots.includes('noindex'), og_complete: ogComplete,
     twitter_card_complete: twitterComplete, blogposting_jsonld: route.type === 'article' ? blogPosting : 'not_applicable',
     breadcrumb_jsonld: route.type === 'article' ? breadcrumb : 'not_applicable',
-    featured_image: route.type === 'article' ? (html.includes(route.post.featured_image) || html.includes(encodeURI(route.post.featured_image))) : 'not_applicable',
+    featured_image: route.type === 'article' ? (html.includes(`/images/posts/${route.post.slug}.webp`)) : 'not_applicable',
     body_image_count: route.type === 'article' ? route.post.body_images.length : 'not_applicable',
     internal_link_count: internalLinks.length,
     previous_link: route.type === 'article' ? (/rel="prev"/.test(html) || Number(route.post.title.match(/#(\d+)/)?.[1]) === 1) : 'not_applicable',

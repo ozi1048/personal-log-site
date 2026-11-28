@@ -55,11 +55,13 @@ The contact page uses a client-side Formspree submission flow with Cloudflare Tu
 | Environment | Build output | Purpose | Search indexing |
 |---|---|---|---|
 | Preview | `dist/` | Routine review | Disabled |
-| Production candidate | `dist-production/` | Final checks using production-like configuration, without a live domain route | Disabled |
+| Production candidate | `dist-candidate/` | Final checks using production-like contact configuration, without a live domain route | Disabled |
 | Production | `dist-production/` | `calmapercorso.com` | Enabled |
 
 - `wrangler.jsonc` targets the preview Worker.
+- `wrangler.candidate.jsonc` targets the separate, always-noindex candidate Worker.
 - `wrangler.production.jsonc` targets the production-named Worker configuration.
+- All builds send `X-Robots-Tag: noindex` by default. Only a production build on the exact `calmapercorso.com` host removes that header; workers.dev/version URLs remain non-indexable. Preview/candidate HTML also retains meta noindex. Robots allows crawling so crawlers can see those directives.
 - DNS, nameserver, custom-domain, and Worker route changes are separate infrastructure actions and are never implied by a code deployment.
 
 ## Build and validation
