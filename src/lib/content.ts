@@ -13,6 +13,7 @@ export const postPath = (post: Post) => `/${post.data.slug}/`;
 
 export const formatDate = (date: Date) =>
   new Intl.DateTimeFormat('ja-JP', {
+    timeZone: 'Asia/Tokyo',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',

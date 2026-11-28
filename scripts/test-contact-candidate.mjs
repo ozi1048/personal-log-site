@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const root = process.cwd();
-const read = (...parts) => readFileSync(resolve(root, 'dist', ...parts), 'utf8');
+const read = (...parts) => readFileSync(resolve(root, 'dist-candidate', ...parts), 'utf8');
 const contact = read('お問い合わせ', 'index.html');
 const headers = read('_headers');
 const robots = read('robots.txt');
@@ -20,7 +20,8 @@ assert.match(contact, /Turnstileの確認が必要です。/);
 assert.match(contact, /window\.turnstile\?\.reset\(\)/);
 assert.match(contact, /<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">/);
 assert.match(headers, /X-Robots-Tag: noindex, nofollow, noarchive, nosnippet/);
-assert.match(robots, /Disallow: \//);
+assert.match(robots, /Allow: \//);
+assert.doesNotMatch(robots, /Disallow: \/(?:\r?\n|$)/);
 assert.match(contact, /personal-log-site-production-candidate\.cloudflare-migration-plan\.workers\.dev/);
 assert.doesNotMatch(contact, /<link rel="canonical" href="https:\/\/calmapercorso\.com/);
 

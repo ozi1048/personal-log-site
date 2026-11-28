@@ -19,7 +19,8 @@ for (const sourceUrl of mapping) {
 const notFound = await fetch(new URL('/phase-3-known-404/', origin));
 assert.equal(notFound.status, 404, 'unknown preview route must return HTTP 404');
 const robots = await (await fetch(new URL('/robots.txt', origin))).text();
-assert.match(robots, /Disallow: \//);
+assert.match(robots, /Allow: \//);
+assert.doesNotMatch(robots, /Disallow: \/(?:\r?\n|$)/);
 const sitemap = await (await fetch(new URL('/sitemap.xml', origin))).text();
 assert.equal((sitemap.match(/<url>/g) ?? []).length, 28);
 const rss = await (await fetch(new URL('/rss.xml', origin))).text();

@@ -8,3 +8,4 @@ dist-production/
 .env
 .env.*
 !.env.example
+dist-candidate/
