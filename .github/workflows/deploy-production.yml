@@ -1,0 +1,41 @@
+name: Deploy production (switches the live site)
+
+# Manual only. The first run moves calmapercorso.com from WordPress to this site.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type calmapercorso.com to deploy to the live site'
+        required: true
+
+concurrency:
+  group: cloudflare-production
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && inputs.confirm == 'calmapercorso.com'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ASTRO_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build and verify production
+        run: pnpm test:production
+      - uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          packageManager: pnpm
+          command: deploy --config wrangler.production.jsonc
