@@ -27,3 +27,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm test
+      - run: pnpm test:candidate
+      - run: pnpm test:production
+      - run: pnpm test:release:http

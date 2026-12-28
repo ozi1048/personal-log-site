@@ -4,6 +4,8 @@
 
 Phase 4まで完了し、本番WordPressを変更せず、公開19記事・固定ページ3件を移行したpreviewサイトと本番切り替え計画を構築しています。本番DNS・本番domain routeは未変更です。
 
+2026-11-28の再監査・現行インフラとの差異・未完了条件は [`docs/migration/release-readiness-2026-11-28.md`](docs/migration/release-readiness-2026-11-28.md) を参照してください。過去のチェック済み印は現在の設定を保証しません。
+
 ## 開発
 
 ```bash
@@ -19,6 +21,7 @@ pnpm test
 pnpm test:production
 pnpm test:production-candidate:http
 pnpm audit:prelaunch
+pnpm test:release:http
 ```
 
 ## 環境変数
@@ -32,6 +35,8 @@ pnpm audit:prelaunch
 - `PUBLIC_TURNSTILE_SITE_KEY`: Turnstileの公開Site Key。Secret Keyはクライアント環境変数やGitHubへ置かない
 
 `production-candidate`はFormspree + Turnstileを有効にしつつ、meta robots、`X-Robots-Tag`、robots.txtでnoindexを維持する。候補Workerは本番routeを持たない別名を使う。
+
+検索除外はHTMLとHTTPヘッダーのnoindexで行い、robots.txtはクロールを許可してnoindexを読めるようにします。本番用成果物でも、検索可能なのは `calmapercorso.com` だけです。`workers.dev`・バージョンURL・他ホストはHTTPヘッダーでnoindexを維持します。
 
 ```bash
 pnpm test:candidate
@@ -54,4 +59,6 @@ PUBLIC_SITE_URL=https://personal-log-site-preview.cloudflare-migration-plan.work
 
 Phase 4の検証結果は [`docs/migration/phase-4-prelaunch-validation.md`](docs/migration/phase-4-prelaunch-validation.md)、実行前チェックは [`docs/migration/prelaunch-checklist.md`](docs/migration/prelaunch-checklist.md) を参照してください。本番切り替えは明示的な許可があるまで実行しません。
 
-Route未接続のproduction候補は`wrangler.production.jsonc`で別名管理します。`pnpm deploy:production-candidate`は本番用canonical、GA4、Contact設定を含むStatic Assetsをworkers.devへdeployしますが、`calmapercorso.com`のRouteやCustom Domainは設定しません。
+公開候補は`dist-candidate/`へ隔離し、`wrangler.candidate.jsonc`で `personal-log-site-production-candidate` を管理します。`pnpm deploy:production-candidate` は `pnpm deploy:candidate` の別名で、常にnoindexの候補を対象とします。`wrangler.production.jsonc`を使う公開デプロイとは分離しています。今回の監査では、いずれのデプロイも実行していません。
+
+`pnpm test:release:http` は3種類のビルド完了後、ローカルのCloudflare Static Assetsエンジンでホスト別noindex、旧URLの301、末尾スラッシュ、404を検証します。外部公開は行いません。

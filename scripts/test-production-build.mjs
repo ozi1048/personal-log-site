@@ -99,7 +99,8 @@ assert.match(read('privacy-policy-2', 'index.html'), /Formspree/);
 assert.match(read('privacy-policy-2', 'index.html'), /Cloudflare Turnstile/);
 
 const headers = read('_headers');
-assert.doesNotMatch(headers, /X-Robots-Tag:\s*noindex/i, 'production _headers still sends noindex');
+assert.match(headers, /^\/\*\n  X-Robots-Tag: noindex/m, 'noncanonical hosts must remain noindex');
+assert.match(headers, /https:\/\/calmapercorso\.com\/\*\n  ! X-Robots-Tag/, 'only the canonical production host may remove noindex');
 assert.match(headers, /X-Content-Type-Options: nosniff/);
 
 const robots = read('robots.txt');

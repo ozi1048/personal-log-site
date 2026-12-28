@@ -67,6 +67,8 @@ assert.equal(markdownPostCount, inventory.length, 'WordPress inventory and Markd
 
 for (const post of inventory) {
   const html = read(post.slug, 'index.html');
+  const publishedIso = new Date(`${post.published_at}+09:00`).toISOString();
+  assert.ok(html.includes(`<time datetime="${publishedIso}">${post.published_at.slice(0, 10).replaceAll('-', '/')}</time>`), `Japanese publication date shifted: ${post.slug}`);
   const expectedDescription = (post.meta_description || '任意整理で返済負担は軽くなったものの、途中で支払いを続けられず自力返済へ切り替えた7年間の記録。デビットカード生活、弁護士相談、返済ルールと立て直せなかった経緯を振り返ります。').replace(/\s+/g, ' ').trim();
   const expectedSeoTitle = post.html_title.replace(/\s+-\s+calmapercorso$/i, '').trim();
   assert.ok(html.includes(`<title>${expectedSeoTitle.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')} | calmapercorso</title>`), `title mismatch: ${post.slug}`);
@@ -94,6 +96,7 @@ assert.match(relatedCard, /【#6】自己破産直前、弁護士契約が強制
 
 for (const pathname of ['/', '/プロフィール/', '/privacy-policy-2/', '/お問い合わせ/', '/404.html']) {
   const html = read(routeFile(pathname));
+  assert.ok(html.includes(`<meta property="og:image" content="${previewOrigin}/images/editorial/hero-road-mountains.jpg">`), `preview default OGP image must use the preview host: ${pathname}`);
   assert.match(html, /<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">/);
   assert.match(html, /<link rel="canonical" href="https:\/\//);
   assert.match(html, /<meta property="og:title"/);
@@ -115,7 +118,8 @@ for (const post of inventory) assert.match(rss, new RegExp(`/${post.slug}/`), `p
 
 const robots = read('robots.txt');
 assert.match(robots, /User-agent: \*/);
-assert.match(robots, /Disallow: \//);
+assert.match(robots, /Allow: \//);
+assert.doesNotMatch(robots, /Disallow: \/(?:\r?\n|$)/);
 assert.match(robots, /Sitemap: .*sitemap\.xml/);
 const headers = read('_headers');
 assert.match(headers, /X-Robots-Tag: noindex, nofollow, noarchive, nosnippet/);
