@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { extname, resolve } from 'node:path';
 
 const root = process.cwd();
@@ -24,6 +24,16 @@ function routeFile(pathname) {
   if (extname(decoded)) return decoded;
   return `${decoded}/index.html`;
 }
+
+// The site must not depend on the old WordPress server for any image.
+const articleSources = readdirSync(resolve(root, 'src/content'), { recursive: true })
+  .filter((file) => file.endsWith('.md'))
+  .map((file) => readFileSync(resolve(root, 'src/content', file), 'utf8'))
+  .join('\n');
+const uploadPaths = [...new Set(articleSources.match(/https:\/\/calmapercorso\.com\/wp-content\/uploads\/[^\s)"'>]+/g) ?? [])]
+  .map((url) => decodeURIComponent(new URL(url).pathname));
+assert.ok(uploadPaths.length > 0, 'no WordPress upload references found; update this check');
+for (const path of uploadPaths) assert.ok(existsSync(dist(path.slice(1))), `image still depends on Xserver: ${path}`);
 
 const mappedUrls = readFileSync(resolve(root, 'docs/migration/url-mapping.csv'), 'utf8')
   .trim().split(/\r?\n/).slice(1)
