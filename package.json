@@ -14,7 +14,7 @@
     "test:preview": "node scripts/test-preview.mjs",
     "test:candidate": "pnpm build:candidate && node scripts/test-contact-candidate.mjs",
     "test:production-candidate:http": "node scripts/test-production-candidate-http.mjs",
-    "test:production": "pnpm build:production && BUILD_DIR=dist-production node scripts/test-production-build.mjs",
+    "test:production": "pnpm build:production && BUILD_DIR=dist-production node scripts/test-production-build.mjs && node scripts/test-worker.mjs",
     "audit:prelaunch": "node scripts/audit-prelaunch.mjs",
     "verify:production-images": "node scripts/verify-production-images.mjs",
     "check": "ASTRO_TELEMETRY_DISABLED=1 astro check",

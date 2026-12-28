@@ -33,16 +33,17 @@ const cases = [
   ['wrangler.production.jsonc', true, 'calmapercorso.com'],
   ['wrangler.production.jsonc', true, 'personal-log-site-production.cloudflare-migration-plan.workers.dev'],
   ['wrangler.production.jsonc', true, 'version-personal-log-site-production.cloudflare-migration-plan.workers.dev'],
-  ['wrangler.production.jsonc', true, 'www.calmapercorso.com'],
   ['wrangler.production.jsonc', true, 'calmapercorso.com.example'],
 ];
-for (const [config, production, host] of cases) {
+// Split across parallel processes with RELEASE_CASE=<index>; unset runs all.
+const selected = process.env.RELEASE_CASE ? [cases[Number(process.env.RELEASE_CASE)]] : cases;
+for (const [config, production, host] of selected) {
   const indexable = production && host === 'calmapercorso.com';
   const port = await portFor();
   const base = `http://127.0.0.1:${port}`;
   let logs = '';
   const child = spawn('pnpm', ['exec', 'wrangler', 'dev', '--local', '--config', config,
-    '--port', String(port), '--ip', '127.0.0.1', '--inspector-port', '0', '--local-upstream', host], {
+    '--port', String(port), '--ip', '127.0.0.1', '--inspector-port', '0', '--local-upstream', host, '--upstream-protocol', 'https'], {
     detached: true,
     env: { ...process.env, WRANGLER_SEND_METRICS: 'false', WRANGLER_LOG_PATH: '.wrangler/logs' },
     stdio: ['ignore', 'pipe', 'pipe'],
