@@ -1,5 +1,9 @@
 ---
+import { getCollection } from 'astro:content';
 import { CATEGORIES, SITE } from '../config/site';
+import { publishedPosts } from '../lib/content';
+
+const postCount = publishedPosts(await getCollection('posts')).length;
 ---
 
 <header class="site-header">
@@ -8,7 +12,7 @@ import { CATEGORIES, SITE } from '../config/site';
       <span class="brand-mark" aria-hidden="true">C</span>
       <span>
         <strong>{SITE.name}</strong>
-        <small>PAST LOG · 01—19</small>
+        <small>PAST LOG · 01—{String(postCount).padStart(2, '0')}</small>
       </span>
     </a>
     <nav aria-label="メインナビゲーション">

@@ -26,6 +26,8 @@ function routeFile(pathname) {
 }
 
 // The site must not depend on the old WordPress server for any image.
+const postCount = readdirSync(resolve(root, 'src/content/posts'), { recursive: true })
+  .filter((file) => file.endsWith('.md')).length;
 const articleSources = readdirSync(resolve(root, 'src/content'), { recursive: true })
   .filter((file) => file.endsWith('.md'))
   .map((file) => readFileSync(resolve(root, 'src/content', file), 'utf8'))
@@ -66,7 +68,7 @@ for (const post of inventory) {
   assert.ok(post.category_slugs.every((category) => html.includes(`/category/${category}/`)), `category link missing: ${post.slug}`);
   const logNumber = Number(post.title.match(/#(\d+)/)?.[1]);
   if (logNumber > 1) assert.match(html, /rel="prev"/, `previous article link missing: ${post.slug}`);
-  if (logNumber < 19) assert.match(html, /rel="next"/, `next article link missing: ${post.slug}`);
+  if (logNumber < postCount) assert.match(html, /rel="next"/, `next article link missing: ${post.slug}`);
   for (const image of post.body_images) {
     assert.ok(html.includes(image) || html.includes(encodeURI(image)), `body image missing: ${post.slug}`);
     const expectedAlt = expectedBodyImageAlts.get(image);
@@ -119,13 +121,13 @@ assert.doesNotMatch(robots, /Disallow: \/(?:\r?\n|$)/);
 assert.match(robots, /Sitemap: https:\/\/calmapercorso\.com\/sitemap\.xml/);
 
 const sitemap = read('sitemap.xml');
-assert.equal((sitemap.match(/<url>/g) ?? []).length, 28);
+assert.equal((sitemap.match(/<url>/g) ?? []).length, postCount + 9);
 assert.doesNotMatch(sitemap, /workers\.dev|preview/i);
 assert.doesNotMatch(sitemap, /404/);
-assert.equal((sitemap.match(/https:\/\/calmapercorso\.com/g) ?? []).length, 28);
+assert.equal((sitemap.match(/https:\/\/calmapercorso\.com/g) ?? []).length, postCount + 9);
 
 const rss = read('rss.xml');
-assert.equal((rss.match(/<item>/g) ?? []).length, 19);
+assert.equal((rss.match(/<item>/g) ?? []).length, postCount);
 assert.match(rss, /https:\/\/calmapercorso\.com/);
 assert.doesNotMatch(rss, /workers\.dev|preview/i);
 
