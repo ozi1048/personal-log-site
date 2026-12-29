@@ -9,7 +9,7 @@ categories:
   - "career"
   - "relocation"
 featuredImage: "/images/posts/construction-one-year.webp"
-featuredImageAlt: "朝もやの現場を歩いていく作業員の後ろ姿"
+featuredImageAlt: "雪の積もる窓辺の机に置かれたヘルメットと開いた参考書"
 canonical: "https://calmapercorso.com/construction-one-year/"
 logNumber: 20
 draft: false

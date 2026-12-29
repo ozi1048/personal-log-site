@@ -16,7 +16,7 @@
 | slug | category | image path | alt text | 備考 |
 |---|---|---|---|---|
 | `first-career-change` | career | `/images/posts/first-career-change.webp` | 郊外の駅ホームで電車を見送る会社員 | 初期編集用生成画像。公開前に人物・駅の印象を目視確認 |
-| `construction-one-year` | career | `/images/posts/construction-one-year.webp` | 朝もやの現場を歩いていく作業員の後ろ姿 | #20用の仮画像。`job-change-construction` の左側を切り出したもの。公開前に差し替え予定 |
+| `construction-one-year` | career | `/images/posts/construction-one-year.webp` | 雪の積もる窓辺の机に置かれたヘルメットと開いた参考書 | #20用の生成画像（Canva）。著者確認済み |
 | `first-job-9years` | career | `/images/posts/first-job-9years.webp` | 夜のオフィスに残された明かりのついた机 | 初期編集用生成画像 |
 | `job-income-history` | career | `/images/posts/job-income-history.webp` | 収入記録の書類とグラフを開いた静かな机 | 初期編集用生成画像。図表の文字は判読用途ではない |
 | `taxi-buai-shikumi` | career | `/images/posts/taxi-buai-shikumi.webp` | 夜明けの東京を走るタクシーの運転席 | 初期編集用生成画像 |
