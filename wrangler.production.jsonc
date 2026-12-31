@@ -5,12 +5,9 @@
   "compatibility_date": "2026-08-23",
   "workers_dev": false,
   "preview_urls": false,
-  // Deploying this file switches the live site. To return to WordPress while
-  // Xserver is still active, delete both routes in the Cloudflare dashboard.
-  "routes": [
-    { "pattern": "calmapercorso.com/*", "zone_name": "calmapercorso.com" },
-    { "pattern": "www.calmapercorso.com/*", "zone_name": "calmapercorso.com" }
-  ],
+  // The routes calmapercorso.com/* and www.calmapercorso.com/* are managed in the
+  // Cloudflare dashboard: the deploy token cannot edit them. To return to
+  // WordPress while Xserver is still active, delete both routes there.
   "assets": {
     "directory": "./dist-production",
     "binding": "ASSETS",

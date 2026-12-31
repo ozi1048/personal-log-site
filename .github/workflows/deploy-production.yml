@@ -1,6 +1,6 @@
-name: Deploy production (switches the live site)
+name: Deploy production
 
-# Manual only. The first run moves calmapercorso.com from WordPress to this site.
+# Manual only. Publishes the current main branch to the live calmapercorso.com.
 on:
   workflow_dispatch:
     inputs:
