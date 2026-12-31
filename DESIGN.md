@@ -52,8 +52,9 @@ Recommended hierarchy:
 | Page title | `clamp(2.3rem, 5vw, 3.6rem)` | 600 | 1.3 |
 | Article title | `clamp(1.8rem, 3.6vw, 2.9rem)` | 500 | 1.55 |
 | Section heading | `clamp(1.7rem, 4vw, 2.5rem)` | 600 | 1.45 |
-| Article body | `1rem–1.1rem` | 400 | 2.05–2.2 |
-| Metadata | `.68rem–.78rem` | 600–700 | 1.6 |
+| Article body | `1rem–1.1rem` | 400 | 2–2.2 |
+| Navigation | `1rem` | 600–700 | 1.75 |
+| Metadata, tags, dates | `.875rem` | 400–700 | 1.2–1.75 |
 
 Use uppercase English eyebrows sparingly as navigational markers. The Japanese title remains the primary message.
 
