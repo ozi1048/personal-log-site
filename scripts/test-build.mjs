@@ -63,7 +63,7 @@ for (const pathname of coreRoutes) assert.ok(existsSync(dist(routeFile(pathname)
 
 const markdownPostCount = readdirSync(resolve(root, 'src/content/posts'), { recursive: true })
   .filter((file) => typeof file === 'string' && file.endsWith('.md')).length;
-assert.equal(markdownPostCount, inventory.length, 'WordPress inventory and Markdown post counts differ');
+assert.ok(markdownPostCount >= inventory.length, 'a migrated WordPress post is missing');
 
 for (const post of inventory) {
   const html = read(post.slug, 'index.html');
@@ -105,7 +105,7 @@ for (const pathname of ['/', '/プロフィール/', '/privacy-policy-2/', '/お
 
 const sitemap = read('sitemap.xml');
 assert.match(sitemap, /<urlset/);
-assert.equal((sitemap.match(/<url>/g) ?? []).length, 28, 'sitemap must contain 19 posts + 9 site routes');
+assert.equal((sitemap.match(/<url>/g) ?? []).length, markdownPostCount + 9, 'sitemap must contain every post + 9 site routes');
 for (const post of inventory) assert.match(sitemap, new RegExp(`/${post.slug}/`), `post absent from sitemap: ${post.slug}`);
 for (const pathname of ['/プロフィール/', '/privacy-policy-2/', '/お問い合わせ/']) {
   assert.ok(sitemap.includes(encodeURI(pathname)) || sitemap.includes(pathname), `fixed page absent from sitemap: ${pathname}`);
@@ -113,7 +113,7 @@ for (const pathname of ['/プロフィール/', '/privacy-policy-2/', '/お問�
 
 const rss = read('rss.xml');
 assert.match(rss, /<rss/);
-assert.equal((rss.match(/<item>/g) ?? []).length, 19, 'RSS must contain all 19 posts');
+assert.equal((rss.match(/<item>/g) ?? []).length, markdownPostCount, 'RSS must contain every post');
 for (const post of inventory) assert.match(rss, new RegExp(`/${post.slug}/`), `post absent from RSS: ${post.slug}`);
 
 const robots = read('robots.txt');
@@ -159,4 +159,4 @@ assert.doesNotMatch(previewContact, /class="cf-turnstile"/, 'Turnstile widget mu
 assert.match(read('privacy-policy-2', 'index.html'), /Formspree/);
 assert.match(read('privacy-policy-2', 'index.html'), /Cloudflare Turnstile/);
 
-console.log('Verified 19 posts, 3 fixed pages, 3 categories, 23 preserved WordPress paths, SEO/JSON-LD, 28 sitemap URLs, 19 RSS items, preview noindex and internal links.');
+console.log(`Verified ${markdownPostCount} posts (19 migrated), 3 fixed pages, 3 categories, 23 preserved WordPress paths, SEO/JSON-LD, ${markdownPostCount + 9} sitemap URLs, ${markdownPostCount} RSS items, preview noindex and internal links.`);

@@ -8,7 +8,7 @@ const postsDirectory = resolve(root, 'src/content/posts');
 const markdownFiles = readdirSync(postsDirectory, { recursive: true })
   .filter((file) => typeof file === 'string' && file.endsWith('.md'));
 
-assert.equal(markdownFiles.length, 19, 'Expected 19 Markdown posts');
+assert.ok(markdownFiles.length >= 19, 'Expected the 19 migrated posts and any newer ones');
 
 const imagePaths = new Set();
 for (const file of markdownFiles) {
@@ -33,5 +33,5 @@ for (const file of markdownFiles) {
   assert.equal(metadata.height, 900, `Unexpected image height: ${imagePath}`);
 }
 
-assert.equal(imagePaths.size, 19, 'Expected 19 unique featured images');
-console.log('Verified 19 unique WebP featured images, 16:9 dimensions, file size, paths and alt text.');
+assert.equal(imagePaths.size, markdownFiles.length, 'Every post needs its own featured image');
+console.log(`Verified ${imagePaths.size} unique WebP featured images, 16:9 dimensions, file size, paths and alt text.`);

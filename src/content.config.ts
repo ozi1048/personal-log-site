@@ -9,12 +9,13 @@ const migratedImage = z.object({
   caption: z.string(),
 });
 
+// WordPress source fields are optional: posts from #20 on were never on WordPress.
 const posts = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/posts' }),
   schema: z.object({
     title: z.string().min(1),
     seoTitle: z.string().min(1),
-    sourceHtmlTitle: z.string().min(1),
+    sourceHtmlTitle: z.string().min(1).optional(),
     slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
     description: z.string().min(20),
     publishedAt: z.coerce.date(),
@@ -23,12 +24,12 @@ const posts = defineCollection({
     featuredImage: z.union([z.url(), z.string().startsWith('/')]),
     featuredImageAlt: z.string().min(1),
     canonical: z.url(),
-    wordpressId: z.number().int().positive(),
+    wordpressId: z.number().int().positive().optional(),
     logNumber: z.number().int().positive(),
     sourceInternalLinks: z.array(z.url()).default([]),
     bodyImages: z.array(migratedImage).default([]),
     conversionWarnings: z.array(z.string()).default([]),
-    sourceHtmlFile: z.string().min(1),
+    sourceHtmlFile: z.string().min(1).optional(),
     draft: z.boolean().default(false),
   }),
 });
